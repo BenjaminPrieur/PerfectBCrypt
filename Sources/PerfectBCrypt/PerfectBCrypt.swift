@@ -24,8 +24,8 @@ open class BCrypt {
       throw Exception.RandomDeviceFault
     }
     let size = MemoryLayout<T>.size * count
-    var buf = UnsafeMutablePointer<T>.allocate(capacity: size)
-    defer { buf.deallocate(capacity: size) }
+    let buf = UnsafeMutablePointer<T>.allocate(capacity: size)
+    defer { buf.deallocate() }
     guard size == fread(buf, MemoryLayout<T>.size, count, frandom) else {
       throw Exception.RandomAllocationFault
     }
@@ -47,7 +47,7 @@ open class BCrypt {
     let salt:[UInt8] = try RandomArray(count:16)
     let size = 30
     let outputPointer = UnsafeMutablePointer<Int8>.allocate(capacity: size)
-    defer { outputPointer.deallocate(capacity: size) }
+    defer { outputPointer.deallocate() }
     _ = encode_base64(outputPointer, salt, 16)
     guard let output = String(validatingUTF8: outputPointer) else {
       throw Exception.RandomAllocationFault
@@ -65,7 +65,7 @@ open class BCrypt {
   public static func Hash(_ password: String, salt: String) throws -> String {
     let size = 128
     let hashed = UnsafeMutablePointer<Int8>.allocate(capacity: size)
-    defer { hashed.deallocate(capacity: size) }
+    defer { hashed.deallocate() }
     guard 0 == bcrypt_hashpass(password, salt, hashed, size) else {
       throw Exception.InvalidSalt
     }
@@ -95,7 +95,7 @@ open class BCrypt {
       }
     }
     let key = UnsafeMutablePointer<UInt8>.allocate(capacity: desiredKeyBytes)
-    defer { key.deallocate(capacity: desiredKeyBytes) }
+    defer { key.deallocate() }
     guard 0 == bcrypt_pbkdf(password, password.count, salt, salt.count, key, desiredKeyBytes, rounds) else {
       throw Exception.KDFault
     }
